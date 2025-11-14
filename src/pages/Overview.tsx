@@ -84,7 +84,7 @@ export default function Overview() {
                 Average Response Time
               </div>
               <div className="text-2xl font-semibold mt-2">
-                {health?.avgResponseTime || "-"}
+                {health?.avgResponseTime || "-"}secs
               </div>
             </div>
 
