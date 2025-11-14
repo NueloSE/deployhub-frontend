@@ -1,73 +1,117 @@
-# React + TypeScript + Vite
+# DeployHub Frontend
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+A modern React + Vite frontend application for managing and displaying deployment services, tracking system health, and visualizing metrics.
 
-Currently, two official plugins are available:
+This app integrates with the DeployHub backend API and is deployed on **Render** using client-side routing (React Router).
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Babel](https://babeljs.io/) (or [oxc](https://oxc.rs) when used in [rolldown-vite](https://vite.dev/guide/rolldown)) for Fast Refresh
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/) for Fast Refresh
+---
 
-## React Compiler
+## Features
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+- React + Vite setup
+- Axios API integration
+- Client-side Routing (React Router)
+- Fetches services, health status, and Prometheus metrics
+- Deployed on Render
+- Environment-based API configuration
 
-## Expanding the ESLint configuration
+---
 
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
+## Tech Stack
 
-```js
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
+- **React** (Hooks, Components)
+- **Vite**
+- **TypeScript**
+- **Axios**
+- **React Router DOM**
+- **TailwindCSS** (optional depending on your project)
+- **Render deployment** (static hosting)
 
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
+# Environment Variables
 
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+Create a `.env` file in the root:
+
+```
+VITE_API_URL=https://deployhub-backend-9aas.onrender.com/api
 ```
 
-You can also install [eslint-plugin-react-x](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-dom) for React-specific lint rules:
+# Running the Project Locally
 
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
+### Install dependencies
 
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+```
+npm install
+```
+
+### Create `.env`
+
+```
+VITE_API_URL=http://localhost:8080/api
+```
+
+### Start development server
+
+```
+npm run dev
+```
+
+---
+
+# Deployment (Render)
+
+### IMPORTANT: SPA Rewrite Rule
+
+If you use **React Router**, add the following rule in Render:
+
+| Source | Destination   | Action  |
+| ------ | ------------- | ------- |
+| `/*`   | `/index.html` | Rewrite |
+
+Without this, routes like `/overview` will return **404 Not Found**.
+
+---
+
+# API Endpoints Used
+
+Frontend consumes these backend endpoints:
+
+| Endpoint            | Purpose                                |
+| ------------------- | -------------------------------------- |
+| `GET /api/services` | Fetch all services                     |
+| `GET /api/health`   | System health, uptime, metrics summary |
+| `GET /metrics`      | Prometheus metrics endpoint            |
+
+---
+
+# Request Timer + Metrics Integration
+
+Backend exposes:
+
+- Total Requests
+- Total Errors
+- Histogram Response Times
+- Formatted Average Response Time
+- Application uptime
+- Error rate
+
+Frontend uses Axios to fetch these and display in the UI.
+
+---
+
+# Common Issues & Fixes
+
+### **CORS error**
+
+Make sure backend includes your Render domain:
+
+```ts
+cors({
+  origin: [
+    "http://localhost:5173",
+    "https://deployhub-frontend.onrender.com",
+    "https://deployhub-frontend-zsp3.onrender.com",
+  ],
+  methods: ["GET", "POST", "PUT", "DELETE"],
+  allowedHeaders: ["Content-Type", "Authorization"],
+});
 ```
